@@ -1,0 +1,16 @@
+{
+  "repository": "amirrezamortazavifard/VoxaLocal",
+  "commit": "e7a7268b8b732698f833b5a000703956137f8794",
+  "models": [
+    {
+      "path": "models/en-fa.tzf.gz",
+      "sha": "7e05ada18689b74815f301c02157c898bbd855a5",
+      "size": 30111631
+    },
+    {
+      "path": "models/silero_vad.onnx.gz",
+      "sha": "983f67b23b4e7f65ba34ad96baa8df7daadfce09",
+      "size": 1945092
+    }
+  ]
+}

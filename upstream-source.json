@@ -1,0 +1,839 @@
+{
+  "commit": "e7a7268b8b732698f833b5a000703956137f8794",
+  "files": [
+    {
+      "path": ".cargo/config.toml",
+      "sha": "2bb30cd8b0a142a7864b5d54761675d636ed22c3",
+      "size": 105,
+      "modified": false
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha": "6db28e67f8b207e5ab94e5faa2f4df0daafc3dad",
+      "size": 820,
+      "modified": false
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "sha": "84900c9dcc56e831f833931f264e98bcb2dd35f2",
+      "size": 12031,
+      "modified": true
+    },
+    {
+      "path": ".gitignore",
+      "sha": "1c14c5c8cf29a652cd8ad30b744d57897b21f986",
+      "size": 655,
+      "modified": false
+    },
+    {
+      "path": "AGENTS.md",
+      "sha": "4798efc47550621697a6e87f4ff75a2189d1208d",
+      "size": 9938,
+      "modified": true
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "sha": "a1d704ca597d0dfeae28cb130f4baf88af03556d",
+      "size": 7048,
+      "modified": false
+    },
+    {
+      "path": "LICENSE",
+      "sha": "24de34aa08f42beb578b7cfdcd1e5a8add370536",
+      "size": 32472,
+      "modified": false
+    },
+    {
+      "path": "LICENSE_NOTICES.md",
+      "sha": "c548965216008477333ad962b1eb6c9ac42fdb62",
+      "size": 1818,
+      "modified": false
+    },
+    {
+      "path": "MODEL_INSTALLATION.md",
+      "sha": "cf38b4a25d5ddca8184b755db8cbb543d933bd37",
+      "size": 2765,
+      "modified": false
+    },
+    {
+      "path": "OFFLINE_ARCHITECTURE.md",
+      "sha": "ae3d510eb07aca203226280f34aeb1b25bc9771c",
+      "size": 2428,
+      "modified": false
+    },
+    {
+      "path": "README.md",
+      "sha": "29957def0ce757b35a05e943ec2897b682dc3a5d",
+      "size": 7523,
+      "modified": true
+    },
+    {
+      "path": "TINYASR_INTEGRATION.md",
+      "sha": "2b2dd9056ac34555be9a0443269c8c6cb2c9a584",
+      "size": 4304,
+      "modified": false
+    },
+    {
+      "path": "VoxaLocal_Voice_Activation_Spec.md",
+      "sha": "587f5decf5444690f21726e01b32bacf3926a098",
+      "size": 40051,
+      "modified": false
+    },
+    {
+      "path": "index.html",
+      "sha": "5d3b9e4b3d61297536a84eb8316d45cd23e07bd8",
+      "size": 891,
+      "modified": true
+    },
+    {
+      "path": "package-lock.json",
+      "sha": "c8520609d36f7c3aad50bc192e65fb8eccf0ff6c",
+      "size": 102582,
+      "modified": true
+    },
+    {
+      "path": "package.json",
+      "sha": "0aacecd2f6569496c2175e0e355b6cf1b6feeacc",
+      "size": 781,
+      "modified": true
+    },
+    {
+      "path": "postcss.config.js",
+      "sha": "2e7af2b7f1a6f391da1631d93968a9d487ba977d",
+      "size": 80,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/.cargo/config.toml",
+      "sha": "2bb30cd8b0a142a7864b5d54761675d636ed22c3",
+      "size": 105,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/Cargo.lock",
+      "sha": "e395b401776961416cee3c79cb14d4473c8049bc",
+      "size": 162542,
+      "modified": true
+    },
+    {
+      "path": "src-tauri/Cargo.toml",
+      "sha": "f75ba0264b1eb521426586c97b0b0c2d9dc917ae",
+      "size": 1858,
+      "modified": true
+    },
+    {
+      "path": "src-tauri/build.rs",
+      "sha": "d860e1e6a7cac333c3cc0bc9cb67faf286b07d69",
+      "size": 39,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/capabilities/default.json",
+      "sha": "b9a1cd120f5efc968385b38e2e9becbbd9ed336d",
+      "size": 532,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/asr/dictionary.rs",
+      "sha": "a0a0cfc09ea3515da7df4cb25333f24015dbdab7",
+      "size": 5863,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/asr/engine.rs",
+      "sha": "4f36fef6a04b94d18e0ce942770999db164dd9cd",
+      "size": 11079,
+      "modified": true
+    },
+    {
+      "path": "src-tauri/src/asr/events.rs",
+      "sha": "d850de99bbfc10e951fbb4303c40546268089a58",
+      "size": 1800,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/asr/mod.rs",
+      "sha": "163aac4857dcd7e93312e513ab46b532b77c36e8",
+      "size": 314,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/asr/model_manager.rs",
+      "sha": "77212a1c34001bef68d3353ddfc28f412e30aeb2",
+      "size": 22217,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/asr/session.rs",
+      "sha": "6dec4b7700beed844e76e4c7ab1ee8fb1a2bcfad",
+      "size": 12897,
+      "modified": true
+    },
+    {
+      "path": "src-tauri/src/audio/buffer.rs",
+      "sha": "8f702bcde78d42d7f8bd65d38b35b407782b7146",
+      "size": 1324,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/audio/capture.rs",
+      "sha": "bd8b0d39d80f7f2a98bf684157becfc28dd9f560",
+      "size": 17026,
+      "modified": true
+    },
+    {
+      "path": "src-tauri/src/audio/conditioning.rs",
+      "sha": "09cd26e0c91beabbc93912e42de558842340468c",
+      "size": 5216,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/audio/devices.rs",
+      "sha": "2c9005a721f07d3d3c9f577d707c7697673e6f03",
+      "size": 2327,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/audio/mod.rs",
+      "sha": "dd63b7108c4df469ff5aa948cffd897c3440434a",
+      "size": 338,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/audio/resampler.rs",
+      "sha": "28f9c0942d434fe40cda101452150e909d9910dd",
+      "size": 3794,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/commands/app_commands.rs",
+      "sha": "da16970083a7824a6e890c603fec36b53af18c8b",
+      "size": 2794,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/commands/asr_commands.rs",
+      "sha": "89a8c1905507d8e0efa9b7716e38c03cd820e5aa",
+      "size": 6206,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/commands/audio_commands.rs",
+      "sha": "2e8124a8453ccefcf25a72d194e3be676d456a02",
+      "size": 1710,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/commands/file_commands.rs",
+      "sha": "3d4e06f4779e505a1495d16a82ca004da87ac0b9",
+      "size": 20420,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/commands/file_commands_entry.rs",
+      "sha": "12d7b3cea19a36ad4a34fc6f90a2650cfba64995",
+      "size": 1963,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/commands/gemini_commands.rs",
+      "sha": "383fc36117364d0a6dd9568ed8d3b47113a23e46",
+      "size": 9950,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/commands/mod.rs",
+      "sha": "4d5ac5ab6ba47201402e2a96cf58ef1a332b53dd",
+      "size": 533,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/commands/model_commands.rs",
+      "sha": "937d45b636489ede57e7d9f84f6e9bfcbe28ae87",
+      "size": 11037,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/commands/quick_dictation_commands.rs",
+      "sha": "7410c0e66c71851349e48c57ff7b94dc691162c1",
+      "size": 5136,
+      "modified": true
+    },
+    {
+      "path": "src-tauri/src/commands/storage_commands.rs",
+      "sha": "ab65c3addb4fa6a7e9e2b7c65eb48f9c1c8f31ba",
+      "size": 1598,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/commands/voice_activation_commands.rs",
+      "sha": "2a3d31b47666b298725f51f12d60037888ee410c",
+      "size": 3904,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/lib.rs",
+      "sha": "1af6c1c7694afbe42728269fcbcefb0eecfdfe88",
+      "size": 15616,
+      "modified": true
+    },
+    {
+      "path": "src-tauri/src/main.rs",
+      "sha": "bd70f2bb792b59af2c5c828c40d611f51f25c5da",
+      "size": 184,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/overlay/manager.rs",
+      "sha": "aae32de39a06124b6871c7c3387e8c08338d1fee",
+      "size": 2767,
+      "modified": true
+    },
+    {
+      "path": "src-tauri/src/overlay/mod.rs",
+      "sha": "ff8de9eb9a409b61308ada198e5c9c052af74c9f",
+      "size": 17,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/shortcuts/manager.rs",
+      "sha": "068e4b238c4870f429cd7c8861ee49e2f5a584de",
+      "size": 12583,
+      "modified": true
+    },
+    {
+      "path": "src-tauri/src/shortcuts/mod.rs",
+      "sha": "39643ceed7b4c2bed4267273eb7d25eca6e9491c",
+      "size": 40,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/shortcuts/state_machine.rs",
+      "sha": "fedb13fee36137ea1b8e45e0c37e21880b4dc572",
+      "size": 4736,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/storage/database.rs",
+      "sha": "5af7fe2cea3aa341a3aa41650ee798c458ccbc34",
+      "size": 1742,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/storage/history.rs",
+      "sha": "108c27257f727ffe5f50260a49ec7195acad08df",
+      "size": 2991,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/storage/mod.rs",
+      "sha": "bdf63ac11181e3d84b50d8007e108f5e877eaa21",
+      "size": 176,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/storage/settings.rs",
+      "sha": "8081915cea43812d7c295c1035fd2e4bb534422b",
+      "size": 1297,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/system/autostart.rs",
+      "sha": "46cfadda89de92bff4a050a7524afc39b2291bbb",
+      "size": 5555,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/system/foreground_window.rs",
+      "sha": "33ab6cf4acedb8a27658deaea301b43d241facd2",
+      "size": 1795,
+      "modified": true
+    },
+    {
+      "path": "src-tauri/src/system/gemini.rs",
+      "sha": "0673efb3cb22c0f55be3e7a924110bb8fd54fb31",
+      "size": 20274,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/system/mod.rs",
+      "sha": "ff8a6ad6d6d4abd570095ce10563b382a3e6ba28",
+      "size": 94,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/system/paste.rs",
+      "sha": "be0ce6568171cf4da1ca073cccffa98ad897df52",
+      "size": 4573,
+      "modified": true
+    },
+    {
+      "path": "src-tauri/src/system/updater.rs",
+      "sha": "b981d95a94ebcc66d931b07e74ee37ab4537b6af",
+      "size": 14910,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/tray/manager.rs",
+      "sha": "863069b98d120ac15ff3bf8e1ed9b70678459e1d",
+      "size": 2998,
+      "modified": true
+    },
+    {
+      "path": "src-tauri/src/tray/mod.rs",
+      "sha": "ff8de9eb9a409b61308ada198e5c9c052af74c9f",
+      "size": 17,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/wake_word/capture.rs",
+      "sha": "be6e62a89bdbdc453074bc433f2aaf4e1630c900",
+      "size": 5405,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/wake_word/detector.rs",
+      "sha": "6bb20bb61b252f047b614db85af14fc15982acd4",
+      "size": 8906,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/wake_word/manager.rs",
+      "sha": "5a896c39cb44ba0f3d9c57615b48bff02ba46631",
+      "size": 23456,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/wake_word/mod.rs",
+      "sha": "bac81a69f42f1ee4bb30d60f82cebe0d09771ff7",
+      "size": 501,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/wake_word/settings.rs",
+      "sha": "902090f6c276fec3dd48477f9c882ba652f0766a",
+      "size": 3538,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/src/wake_word/state.rs",
+      "sha": "54f06d817f8f0a49994548b4d468ba96a2527aa7",
+      "size": 1426,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "sha": "3e27fdf9753fee8291dc8ba509cd1fbcff570d45",
+      "size": 1720,
+      "modified": true
+    },
+    {
+      "path": "src-tauri/tests/asr_enhancements_test.rs",
+      "sha": "8741a7f1f37a5d8f20b8c059bf0cec56f09efd87",
+      "size": 5046,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/tests/audio_test.rs",
+      "sha": "c470437a4ef3911edea90ed0a82ce0e235c27795",
+      "size": 4775,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/tests/gemini_test.rs",
+      "sha": "0f5f9500a65f38338bed5f0550cb18c763a1d4e0",
+      "size": 6905,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/tests/model_test.rs",
+      "sha": "6171fe588dcb1b4dc5d1e73b69a000ef0a15cc0d",
+      "size": 2084,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/tests/pipeline_test.rs",
+      "sha": "67157c48239549104d4f2fb0a648985018f34535",
+      "size": 1253,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/tests/session_dedup_test.rs",
+      "sha": "6521e62d76a332b8d5db85ca5229a66dca34eb27",
+      "size": 2256,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/tests/shortcut_state_test.rs",
+      "sha": "1228a61bbf315b0b7de2aa743a5957a60786b680",
+      "size": 3146,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/tests/storage_test.rs",
+      "sha": "58b529c60cb321cddf31440173a451ffb7dece40",
+      "size": 2195,
+      "modified": false
+    },
+    {
+      "path": "src-tauri/tests/voice_activation_test.rs",
+      "sha": "766a436e47ef3b645eb020bfae849d14ebeb4756",
+      "size": 14672,
+      "modified": false
+    },
+    {
+      "path": "src/App.tsx",
+      "sha": "a8f4eee2be7e65f20d70d6c2c04abc171823d10e",
+      "size": 10981,
+      "modified": true
+    },
+    {
+      "path": "src/components/AudioVisualizer.tsx",
+      "sha": "bc08d24edbc47a8deb912233461d3f9459b3225b",
+      "size": 2965,
+      "modified": false
+    },
+    {
+      "path": "src/components/FileTranscription.tsx",
+      "sha": "74732ead45b26fb4514417669396c8ede90956c2",
+      "size": 32170,
+      "modified": false
+    },
+    {
+      "path": "src/components/Header.tsx",
+      "sha": "168e158528610e3af905331d02152f22a9629aa5",
+      "size": 8191,
+      "modified": true
+    },
+    {
+      "path": "src/components/HistoryView.tsx",
+      "sha": "872cf0d296d0da5edf345fa5e0fe5328aa8679a1",
+      "size": 9903,
+      "modified": false
+    },
+    {
+      "path": "src/components/ModelManager.tsx",
+      "sha": "b3bfd498b8517db5116abd239d289a0a7e5c2d6c",
+      "size": 31847,
+      "modified": false
+    },
+    {
+      "path": "src/components/PerformancePanel.tsx",
+      "sha": "e85397cfa40b203af5a3b6ccb42d8bdaec7a22eb",
+      "size": 2386,
+      "modified": false
+    },
+    {
+      "path": "src/components/SettingsModal.tsx",
+      "sha": "f25927ece2ad753dcff4d69542556b59e2f151bc",
+      "size": 18845,
+      "modified": false
+    },
+    {
+      "path": "src/components/TitleBar.tsx",
+      "sha": "9bce893dcc5ffc658c65522b792862d241679dfb",
+      "size": 4213,
+      "modified": false
+    },
+    {
+      "path": "src/components/TranscriptView.tsx",
+      "sha": "a11836768da3cbea31c032600acc71415fdd2fdd",
+      "size": 19809,
+      "modified": false
+    },
+    {
+      "path": "src/components/about/AboutView.tsx",
+      "sha": "8f8074733f444e7bc03e0305f1923365dc55b212",
+      "size": 6753,
+      "modified": false
+    },
+    {
+      "path": "src/components/customization/CustomDictionaryView.tsx",
+      "sha": "5c5d585aef2d8ed3fd42ed8b28f492f62c6406a4",
+      "size": 6581,
+      "modified": false
+    },
+    {
+      "path": "src/components/customization/FormattingRulesView.tsx",
+      "sha": "bf2eeffd4cb4d217e121cb3b6c243870d38e0364",
+      "size": 9709,
+      "modified": false
+    },
+    {
+      "path": "src/components/customization/LlmConnectionView.tsx",
+      "sha": "65281fb2d360ff360391df57d231be4defa25d8e",
+      "size": 20096,
+      "modified": false
+    },
+    {
+      "path": "src/components/customization/ShortcutsView.tsx",
+      "sha": "6ecab722c9b60d3f17b907440246ded4b80e20c0",
+      "size": 8362,
+      "modified": false
+    },
+    {
+      "path": "src/components/customization/VocalModeView.tsx",
+      "sha": "141c7983e6c53ce4df3f44f604d3105feaf730eb",
+      "size": 18395,
+      "modified": false
+    },
+    {
+      "path": "src/components/dashboard/AudioMatrixVisualizer.tsx",
+      "sha": "55ad8617d21b2a0585cf3d25c71dd811350ce633",
+      "size": 3834,
+      "modified": false
+    },
+    {
+      "path": "src/components/dashboard/ImportExportView.tsx",
+      "sha": "8c8abc1378269ad57f9bc5219d3361d0b7f0a352",
+      "size": 7229,
+      "modified": false
+    },
+    {
+      "path": "src/components/dashboard/MurmureHome.tsx",
+      "sha": "5a7513c78dd2bf81c930325dc661ef3643945341",
+      "size": 21946,
+      "modified": false
+    },
+    {
+      "path": "src/components/dashboard/Sidebar.tsx",
+      "sha": "3084f9b4f40a38adfeef7b72f88ef129b0816e07",
+      "size": 23414,
+      "modified": false
+    },
+    {
+      "path": "src/components/dashboard/SystemView.tsx",
+      "sha": "4b8c8e7395b273a8d7a3d4afacd267e8c62c5645",
+      "size": 16888,
+      "modified": false
+    },
+    {
+      "path": "src/components/mobile/MobileDictationSheet.tsx",
+      "sha": "295cb89aa47276191482c4442f76fba146c802e1",
+      "size": 16968,
+      "modified": false
+    },
+    {
+      "path": "src/components/mobile/MobileNavigation.tsx",
+      "sha": "49a4b1a9de87cc5f75bcaff4c9f606dfaab770f5",
+      "size": 5401,
+      "modified": false
+    },
+    {
+      "path": "src/components/quick-dictation/QuickDictationOverlay.tsx",
+      "sha": "aee259b7ce69988d9fb498540f76fd7130cac346",
+      "size": 34689,
+      "modified": false
+    },
+    {
+      "path": "src/hooks/useAsr.ts",
+      "sha": "90c31ccbe127982bba770834c21ec5bdcd432365",
+      "size": 10831,
+      "modified": false
+    },
+    {
+      "path": "src/i18n/LanguageContext.tsx",
+      "sha": "f59fbe6f9fb5636f6adc98851ba17184ef02c62f",
+      "size": 1497,
+      "modified": true
+    },
+    {
+      "path": "src/i18n/translations.ts",
+      "sha": "d56bd46f77ebd9ad123efceffffc161c63e6e0d0",
+      "size": 31390,
+      "modified": true
+    },
+    {
+      "path": "src/index.css",
+      "sha": "268f92ddf60e556d90af11c4a84304ced4016514",
+      "size": 5776,
+      "modified": true
+    },
+    {
+      "path": "src/main.tsx",
+      "sha": "54e3c2ddbcfca8e80be7e692dbff516c69fbf47a",
+      "size": 255,
+      "modified": false
+    },
+    {
+      "path": "src/theme/ThemeContext.tsx",
+      "sha": "5f0b5e1188c977944785d8957f46465be2ab596e",
+      "size": 2310,
+      "modified": false
+    },
+    {
+      "path": "src/types/asr.ts",
+      "sha": "a6446e2162c90411b1f8ddb24500e78f254567ea",
+      "size": 5425,
+      "modified": false
+    },
+    {
+      "path": "src/utils/exportFormats.ts",
+      "sha": "01b1fb5739e3ae23092e2823b516c6be459b1bf7",
+      "size": 3109,
+      "modified": false
+    },
+    {
+      "path": "src/utils/persianTypography.ts",
+      "sha": "c9ecb3bbe410fe3e0d1d9950795d8c0ab05acf0f",
+      "size": 2204,
+      "modified": false
+    },
+    {
+      "path": "src/utils/wordDeduplication.ts",
+      "sha": "6f4f01e71929893ac3e115d247bf3d31e8d9cad7",
+      "size": 4860,
+      "modified": false
+    },
+    {
+      "path": "src/utils/wordDiffTracker.test.ts",
+      "sha": "911762e4ee932d6e78220189ea760c866c9feba7",
+      "size": 4320,
+      "modified": false
+    },
+    {
+      "path": "src/utils/wordDiffTracker.ts",
+      "sha": "e79bb5200af5a98bbe3372afe31396e4520f1613",
+      "size": 4153,
+      "modified": false
+    },
+    {
+      "path": "tailwind.config.js",
+      "sha": "e1803845ce73f9ea46f000e17c785ef325453cd7",
+      "size": 779,
+      "modified": false
+    },
+    {
+      "path": "tsconfig.json",
+      "sha": "391af5406009acc6488ed2ac381606ed51985e1e",
+      "size": 563,
+      "modified": false
+    },
+    {
+      "path": "tsconfig.node.json",
+      "sha": "42872c59f5b01c9155864572bc2fbd5833a7406c",
+      "size": 213,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/.gitignore",
+      "sha": "aba1c93ae74ea3eda444b7189cd6009eace9d1cb",
+      "size": 28,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/Cargo.toml",
+      "sha": "1a2a03bc535481ae6acbfc1dc8ed34e2d9b760f5",
+      "size": 279,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/LICENSE",
+      "sha": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "size": 35149,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/README.md",
+      "sha": "bde29a0772e1916489706f3944f2424ee6370e9f",
+      "size": 2914,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/include/tinyasr.h",
+      "sha": "ebdecbc49ea3e8a460079f38567d393fc8fa5342",
+      "size": 9074,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/src/compat.rs",
+      "sha": "bf303a71bcf786a2d7cec7d178fff39321e1d344",
+      "size": 2442,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/src/fbank.rs",
+      "sha": "8965e782592bc9c88d632fa253e342ed735666fe",
+      "size": 5723,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/src/ffi.rs",
+      "sha": "c7cd64838afadc4fcdaebbc288b797cc00b43c33",
+      "size": 13970,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/src/file.rs",
+      "sha": "d8ad2ef0f1eda1e5c623bab9d3f49eabae6975e1",
+      "size": 10369,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/src/kernels.rs",
+      "sha": "fa665c8142273d16eecca06fc6d2a85dc273d7b5",
+      "size": 167929,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/src/lib.rs",
+      "sha": "6ff04024831b7104ac731c1cf0b218d6690fb1e0",
+      "size": 9681,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/src/model.rs",
+      "sha": "b6443b33d33d4b9c1667b3ebe199fb67eb36f649",
+      "size": 93233,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/src/no_std_runtime.rs",
+      "sha": "5ff1bd27becf34e61c227847e67ee68bc4b36775",
+      "size": 2397,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/src/onnx.rs",
+      "sha": "6835a91c979cbbdaa8c4d21573bd27d5ddd08d4f",
+      "size": 9121,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/src/par.rs",
+      "sha": "a413728d355827bbeb4149a4a790f56f4b7f4155",
+      "size": 20308,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/src/pool.rs",
+      "sha": "2952dcb4b3853687a022c3ce7e1afd3b0fd80773",
+      "size": 2935,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/src/session.rs",
+      "sha": "49a5eaac3ced284afed6c1b0ab9725bb323c3aba",
+      "size": 26545,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/src/text.rs",
+      "sha": "bfe96a85de8ede352b700dc765ddd379ec902bf0",
+      "size": 12266,
+      "modified": false
+    },
+    {
+      "path": "vendor/tinyasr/src/vad.rs",
+      "sha": "c7533ab06e73b56985b48bef382432277681fcc1",
+      "size": 5651,
+      "modified": false
+    },
+    {
+      "path": "vite.config.ts",
+      "sha": "9ff0d40070b81b3686a2036801518700982ef1d0",
+      "size": 453,
+      "modified": false
+    }
+  ]
+}

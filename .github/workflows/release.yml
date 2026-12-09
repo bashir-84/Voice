@@ -1,0 +1,10 @@
+# Windows builds are handled by ci.yml. No workflow publishes releases.
+name: Manual validation
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Run the Windows build and tests workflow to obtain an installer artifact.'

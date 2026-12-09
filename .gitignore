@@ -1,0 +1,69 @@
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Rust / Cargo
+src-tauri/target/
+vendor/tinyasr/target/
+vendor/tinyasr/models/
+vendor/tinyasr/web/
+target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Tauri
+src-tauri/gen/
+release_builds/
+src-tauri/models/wakeword/
+*.onnx
+*.tar.bz2
+
+# Compiled Binaries & Installers
+*.exe
+*.msi
+*.dll
+*.dylib
+*.so
+*.dmg
+*.AppImage
+*.deb
+
+# Databases & Runtime Data
+*.db
+*.db-wal
+*.db-shm
+data/*.db
+data/*.db-wal
+data/*.db-shm
+
+# Environment & Secrets
+.env
+.env.local
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+
+# VoiceClip local build assets
+src-tauri/models/*.gz
+models/*.gz
+__pycache__/
+*.pyc
+*.part
+
+playwright-report/
+test-results/
