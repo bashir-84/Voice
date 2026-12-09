@@ -337,7 +337,12 @@ pub fn verify_model_blob(bytes: &[u8], sha: &str, size: u64) -> Result<(), Strin
     let mut digest = Sha1::new();
     digest.update(format!("blob {size}\0").as_bytes());
     digest.update(bytes);
-    if format!("{:x}", digest.finalize()) != sha {
+    let actual: String = digest
+        .finalize()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    if actual != sha {
         return Err("Model hash mismatch; original model was preserved.".into());
     }
     Ok(())
@@ -394,6 +399,9 @@ mod tests {
     }
     #[test]
     fn rejects_tampered_model_and_invalid_ids() {
+        assert!(
+            verify_model_blob(b"hello\n", "ce013625030ba8dba906f756967f9e9ca394464a", 6).is_ok()
+        );
         assert!(verify_model_blob(b"wrong", BUNDLED_MODEL_SHA, 5).is_err());
         assert!(validate_model("gemini-4-hydrogen").is_ok());
         assert!(validate_model("../evil?key=secret").is_err());
