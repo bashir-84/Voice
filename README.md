@@ -1,6 +1,6 @@
-# VoiceClip v0.2.0
+# VoiceClip v0.2.1
 
-A private Windows dictation derivative of [VoxaLocal](https://github.com/amirrezamortazavifard/VoxaLocal), based on upstream commit `e7a7268b8b732698f833b5a000703956137f8794`.
+An independent Windows dictation derivative of [VoxaLocal](https://github.com/amirrezamortazavifard/VoxaLocal), based on upstream commit `e7a7268b8b732698f833b5a000703956137f8794`.
 
 ## Development status
 

@@ -116,7 +116,7 @@ fn agent() -> ureq::Agent {
     ureq::AgentBuilder::new()
         .timeout(Duration::from_secs(120))
         .redirects(0)
-        .user_agent("VoiceClip/0.2.0")
+        .user_agent(concat!("VoiceClip/", env!("CARGO_PKG_VERSION")))
         .build()
 }
 fn network_error(error: ureq::Error) -> String {

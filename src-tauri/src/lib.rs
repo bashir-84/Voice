@@ -65,7 +65,12 @@ pub fn run() {
             app.manage(Arc::new(AudioCapture::new()));
             app.manage(repo);
             app.manage(Arc::clone(&shortcuts));
-            shortcuts.update_settings(app.handle(), saved)?;
+            if let Err(error) = shortcuts.update_settings(app.handle(), saved.clone()) {
+                log::warn!("Global hotkey unavailable at startup: {error}");
+                let mut disabled = saved;
+                disabled.enabled = false;
+                shortcuts.update_settings(app.handle(), disabled)?;
+            }
             tray::manager::TrayManager::setup(app.handle())?;
             std::thread::spawn(move || {
                 if let Err(error) = engine.ensure_models_loaded() {

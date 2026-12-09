@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "VoiceClip",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "identifier": "com.voiceclip.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -52,10 +52,13 @@
     "targets": [
       "nsis"
     ],
-    "resources": [
-      "models/en-fa.tzf.gz",
-      "models/silero_vad.onnx.gz"
-    ],
+    "resources": {
+      "models/en-fa.tzf.gz": "models/en-fa.tzf.gz",
+      "models/silero_vad.onnx.gz": "models/silero_vad.onnx.gz",
+      "../LICENSE": "LICENSE",
+      "../LICENSE_NOTICES.md": "LICENSE_NOTICES.md",
+      "../PROVENANCE.md": "PROVENANCE.md"
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

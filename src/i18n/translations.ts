@@ -2,6 +2,7 @@ export type AppLanguage = 'fa' | 'en';
 
 export const translations = {
   fa: {
+    vcShortcutDisabled: "میانبر در دسترس نبود. برنامه باز است؛ از تنظیمات، میانبر دیگری ذخیره کن.",
     vcOnlineTitle: "امکانات آنلاین اختیاری",
     vcOnlineHint: "ضبط محلی همیشه بدون اینترنت کار می‌کند. هیچ درخواست شبکه‌ای خودکار نیست؛ این بخش در هر اجرای برنامه خاموش شروع می‌شود.",
     vcOnlineEnable: "فعال‌کردن امکانات آنلاین برای این اجرا",
@@ -56,14 +57,14 @@ export const translations = {
     vcMinimize: "کوچک‌کردن",
     vcEmpty: "هنوز متنی تشخیص داده نشده است.",
     vcBusy: "در حال آماده‌سازی…",
-    vcSource: "بر پایه VoiceClip و TinyASR · v0.2.0",
+    vcSource: "بر پایه VoiceClip و TinyASR · v0.2.1",
     vcChoose: "انتخاب",
     vcMicrophone: "میکروفون",
     vcDefaultMic: "پیش‌فرض ویندوز",
     // Brand & Header
     appTitle: 'VoiceClip',
     appSubtitle: 'استودیوی بومی بازشناسی گفتار آفلاین (TinyASR)',
-    versionBadge: 'v0.2.0 آفلاین',
+    versionBadge: 'v0.2.1 آفلاین',
     offlineBadge: 'آفلاین ۱۰۰٪',
     modelLoaded: 'مدل بارگذاری شد',
     modelReady: 'آماده بارگذاری',
@@ -342,6 +343,7 @@ export const translations = {
     geminiUndoRaw: 'متن خام',
   },
   en: {
+    vcShortcutDisabled: "The hotkey was unavailable. The app is open; save another hotkey in Settings.",
     vcOnlineTitle: "Optional online features",
     vcOnlineHint: "Local dictation always works offline. There are no automatic network requests. Online features start disabled on every launch.",
     vcOnlineEnable: "Enable online features for this session",
@@ -396,14 +398,14 @@ export const translations = {
     vcMinimize: "Minimize",
     vcEmpty: "No speech was recognized yet.",
     vcBusy: "Preparing…",
-    vcSource: "Based on VoiceClip and TinyASR · v0.2.0",
+    vcSource: "Based on VoiceClip and TinyASR · v0.2.1",
     vcChoose: "Choose",
     vcMicrophone: "Microphone",
     vcDefaultMic: "Windows default",
     // Brand & Header
     appTitle: 'VoiceClip',
     appSubtitle: 'Offline Speech Recognition Studio (TinyASR)',
-    versionBadge: 'v0.2.0 Offline',
+    versionBadge: 'v0.2.1 Offline',
     offlineBadge: '100% Offline',
     modelLoaded: 'Model Loaded',
     modelReady: 'Ready to Load',

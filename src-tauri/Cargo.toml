@@ -1,6 +1,6 @@
 [package]
 name = "voiceclip"
-version = "0.2.0"
+version = "0.2.1"
 description = "VoiceClip — Local Persian and English Dictation"
 edition = "2021"
 

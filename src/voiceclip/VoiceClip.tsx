@@ -160,6 +160,7 @@ export function VoiceClip() {
       {error && <p className="error" role="alert">{error}</p>}
       {notice && <p className="notice" role="status">{notice}</p>}
       {!overlay && <>
+        {quick && !quick.enabled && <p className="error" role="alert">{t('vcShortcutDisabled')}</p>}
         <p className="hint">{t('vcHint')} <kbd dir="ltr">{quick?.shortcut || 'Ctrl+Shift+Space'}</kbd></p>
         <details open={!model?.isInstalled}><summary>{t('vcSettings')}</summary>
           <div className="settings">

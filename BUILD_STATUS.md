@@ -31,3 +31,9 @@ No release is automatically published. Build artifacts are retained by the Windo
 - Real local engine smoke test with FFmpeg Flite synthesized English speech produced: "Hello, this is a locals peach recognition test." This demonstrates inference, not benchmark accuracy or Persian microphone verification.
 - User's offline installer requirement is recorded in PACKAGING.md and AGENTS.md. WebView2 uses offlineInstaller and Visual C runtime static linking is explicit.
 - Gemini transport and model metadata/hash parsing have unit tests; real Gemini requests are untested without a user API key.
+
+## Final installer checks
+
+- Added a Windows runner smoke test that silently installs the produced NSIS package, launches the installed executable, verifies it stays running and unpacks both bundled models, then terminates only its own test process.
+- Unavailable global hotkeys now leave the application usable and allow choosing another binding in Settings.
+- Exact results and artifact size are recorded after the Windows workflow completes.
