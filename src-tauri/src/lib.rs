@@ -1,6 +1,7 @@
 pub mod asr;
 pub mod audio;
 pub mod commands;
+pub mod optional_online;
 pub mod overlay;
 pub mod shortcuts;
 pub mod storage;
@@ -41,6 +42,9 @@ pub fn run() {
                 locations.push(resources);
             }
             models.auto_unpack_bundled_models(&locations);
+            if let Ok(Some(active)) = repo.get("active_asr_model") {
+                models.set_active_filename(&active);
+            }
             let engine = Arc::new(AsrEngine::new(Arc::clone(&models)));
             if let Ok(Some(raw)) = repo.get("recognition_settings") {
                 if let Ok(settings) = serde_json::from_str::<RecognitionSettings>(&raw) {
@@ -53,6 +57,9 @@ pub fn run() {
                 .flatten()
                 .and_then(|raw| serde_json::from_str::<QuickDictationSettings>(&raw).ok())
                 .unwrap_or_default();
+            let fallback_models = Arc::clone(&models);
+            let fallback_repo = Arc::clone(&repo);
+            app.manage(Arc::new(optional_online::OnlineState::default()));
             app.manage(models);
             app.manage(Arc::clone(&engine));
             app.manage(Arc::new(AudioCapture::new()));
@@ -63,6 +70,15 @@ pub fn run() {
             std::thread::spawn(move || {
                 if let Err(error) = engine.ensure_models_loaded() {
                     log::warn!("Local model preload: {error}");
+                    if fallback_models.active_filename() != "en-fa.tzf" {
+                        if fallback_models.set_active_model("en-fa.tzf", 4).is_ok() {
+                            let _ = fallback_repo.set("active_asr_model", "en-fa.tzf");
+                            let _ = fallback_repo.set(
+                                "installed_model_blob",
+                                "7e05ada18689b74815f301c02157c898bbd855a5",
+                            );
+                        }
+                    }
                 }
             });
             Ok(())
@@ -91,6 +107,13 @@ pub fn run() {
             stop_quick_dictation_session,
             cancel_quick_dictation_session,
             get_quick_dictation_state,
+            optional_online::get_online_status,
+            optional_online::configure_online,
+            optional_online::edit_text_online,
+            optional_online::transcribe_file_online,
+            optional_online::check_app_update,
+            optional_online::check_model_update,
+            optional_online::install_model_update,
             voiceclip::ui_ready,
             voiceclip::copy_text,
         ])

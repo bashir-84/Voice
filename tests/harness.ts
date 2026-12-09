@@ -3,11 +3,17 @@ import { emit } from '@tauri-apps/api/event';
 const calls: {command: string; args: unknown}[] = [];
 let recognition = {languageMode: 'fa', beamWidth: 1, threads: 4, autoThreads: true};
 let quick = {enabled: true, shortcut: 'Ctrl+Shift+Space', mode: 'toggle', autoPaste: false, timeoutSeconds: 15, showWaveform: true};
+let online={enabled:false,hasKey:false,model:'gemini-4-hydrogen'};
 const overlay = new URLSearchParams(location.search).get('window') === 'quick-dictation';
 mockWindows(overlay ? 'quick-dictation' : 'main');
 mockIPC(async (command, args: any) => {
   calls.push({command, args});
   switch (command) {
+    case 'get_online_status': return online;
+    case 'configure_online': online={enabled:args.enabled,hasKey:args.enabled && (!!args.apiKey || online.hasKey),model:args.model}; return online;
+    case 'check_app_update': return {version:'0.2.0',available:false,url:null};
+    case 'check_model_update': return {sha:'a'.repeat(40),size:32000000,available:false};
+    case 'edit_text_online': return 'Cloud corrected text.';
     case 'get_recognition_settings': return recognition;
     case 'get_quick_dictation_settings': return quick;
     case 'get_model_status': return {isInstalled: true, isLoaded: true, status: 'loaded'};

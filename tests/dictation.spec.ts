@@ -38,3 +38,26 @@ test('manual English selection changes transcript direction and the floating UI 
   const copied=await page.evaluate(() => (window as any).voiceclipTest.calls.filter((c: any) => c.command === 'copy_text'));
   expect(copied).toHaveLength(0);
 });
+
+
+test('online actions are opt-in and cloud previews preserve the local original until applied',async ({page})=>{
+ await page.goto('/tests/fixture.html');
+ await expect(page.getByRole('button',{name:'شروع ضبط',exact:true})).toBeEnabled();
+ await page.getByText('امکانات آنلاین اختیاری',{exact:true}).click();
+ const networkBefore=await page.evaluate(()=>(window as any).voiceclipTest.calls.filter((c:any)=>['check_app_update','check_model_update','edit_text_online','transcribe_file_online'].includes(c.command)));
+ expect(networkBefore).toHaveLength(0);
+ await page.getByRole('textbox').first().fill('متن محلی');
+ await page.getByLabel('فعال‌کردن امکانات آنلاین برای این اجرا').check();
+ await page.getByRole('button',{name:'بررسی آپدیت برنامه',exact:true}).click();
+ await expect(page.getByText('نسخه جدیدتری برای دریافت نیست.',{exact:true})).toBeVisible();
+ await page.getByLabel('کلید Gemini API — فقط در حافظه این اجرا').fill('test-key-not-real');
+ await page.getByRole('button',{name:'اعمال کلید و مدل برای این اجرا',exact:true}).click();
+ await page.getByRole('button',{name:'ارسال متن برای اصلاح نگارش',exact:true}).click();
+ await expect(page.getByRole('textbox').first()).toHaveValue('متن محلی');
+ await page.getByRole('button',{name:'استفاده از نتیجه و کپی',exact:true}).click();
+ await expect(page.getByRole('textbox').first()).toHaveValue('Cloud corrected text.');
+ await page.getByRole('button',{name:'بازگرداندن متن قبلی',exact:true}).click();
+ await expect(page.getByRole('textbox').first()).toHaveValue('متن محلی');
+ await page.getByLabel('فعال‌کردن امکانات آنلاین برای این اجرا').uncheck();
+ await expect(page.getByRole('button',{name:'بررسی آپدیت برنامه',exact:true})).toHaveCount(0);
+});

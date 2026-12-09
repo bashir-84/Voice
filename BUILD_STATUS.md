@@ -13,7 +13,7 @@ Repository: https://github.com/bashir-84/Voice (user-authorized destination).
 - Fixed an upstream TinyASR test that called pack_act with a removed fifth parameter.
 - TinyASR: 14 unit tests and one documentation test passed.
 - Removed inherited Gemini, updater, wake-word, Opus, and file-transcription modules from the compiled backend; their source and legacy tests remain for provenance.
-- Two frontend event integration tests passed using the official Tauri IPC mock: live/provisional/final text, stale-session filtering, manual language locking, edited-text copy, and cancellation.
+- Three frontend event integration tests passed using the official Tauri IPC mock: live/provisional/final text, stale-session filtering, manual language locking, edited-text copy, and cancellation.
 - Added a native Windows Unicode clipboard test; execution is delegated to the Windows runner.
 
 ## Windows verification
@@ -23,3 +23,11 @@ A Windows runner is required to validate the application backend, clipboard API,
 The local Linux host cannot run the Windows native UI. A Linux backend attempt was blocked by missing GTK system libraries; a Windows cross-check was blocked by the missing MinGW compiler. These are not reported as passing checks.
 
 No release is automatically published. Build artifacts are retained by the Windows build and tests workflow.
+
+## Added after the initial GitHub build
+
+- User requested optional online features while retaining complete offline first-launch behavior. Added a separate disabled-by-default online panel and guarded backend commands. New code uses a small TLS HTTP dependency only for explicit actions; inherited automatic online behavior remains excluded.
+- Optional online preview/apply/undo and no-automatic-request behavior passed a mocked IPC integration test.
+- Real local engine smoke test with FFmpeg Flite synthesized English speech produced: "Hello, this is a locals peach recognition test." This demonstrates inference, not benchmark accuracy or Persian microphone verification.
+- User's offline installer requirement is recorded in PACKAGING.md and AGENTS.md. WebView2 uses offlineInstaller and Visual C runtime static linking is explicit.
+- Gemini transport and model metadata/hash parsing have unit tests; real Gemini requests are untested without a user API key.

@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen, emit } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { open } from '@tauri-apps/plugin-dialog';
+import { OnlinePanel } from './OnlinePanel';
 import { useLanguage } from '../i18n/LanguageContext';
 import { WordItem, PartialEventPayload, CommitEventPayload, RecognitionSettings, QuickDictationSettings, ModelInfo, AudioDeviceInfo } from '../types/asr';
 import { wordsToPlainString } from '../utils/exportFormats';
@@ -174,7 +175,7 @@ export function VoiceClip() {
             <p className={model?.isInstalled ? 'notice' : 'hint'}>{model?.isInstalled ? t('vcModelReady') : t('vcModelMissing')}</p>
             <button disabled={recording || busy} onClick={() => void run(importModels)}>{t('vcImport')}</button>
           </div>
-        </details><footer>{t('vcSource')}</footer>
+        </details><OnlinePanel text={text} recording={recording} speechLanguage={rec?.languageMode==='en'?'en':'fa'} onApply={setText}/><footer>{t('vcSource')}</footer>
       </>}
     </section>
   </main>;
