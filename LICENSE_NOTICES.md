@@ -53,3 +53,8 @@ Optional hands-free wake-word detection (`Hey Voxa`) uses **Sherpa-ONNX** and th
 - **Tailwind CSS**: MIT
 - **Lucide Icons**: ISC
 
+
+## VoiceClip stable installer model attribution
+
+- **Shenava Rizeh v1.6** optional Persian and English speech model, by Reza2kn. Model weights and corresponding training and engine materials are available at https://huggingface.co/Reza2kn/Shenava-Rizeh-v1.6. License: GPL-3.0-or-later, inherited from TinyASR.
+- The package uses the TZF weights with TinyASR and Silero VAD. The optional external language model weights are distributed separately by the author.

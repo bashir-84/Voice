@@ -48,6 +48,8 @@ pub struct Session<'m> {
     t_start: std::time::Instant,
     langs: Vec<usize>, // places among the model's languages
     lang: usize,
+    preferred_lang: Option<usize>,
+    locked_lang: Option<usize>,
     stream: crate::model::Stream<'m>,
     h0: i64,
     stoks: Vec<Token>,
@@ -94,6 +96,8 @@ impl<'m> Session<'m> {
             opt,
             langs,
             lang,
+            preferred_lang: None,
+            locked_lang: None,
             stream: m.asr.stream(lang),
             h0: 0,
             stoks: Vec::new(),
@@ -131,6 +135,67 @@ impl<'m> Session<'m> {
     /// The current language's code (after `finish`: the one the session ended with).
     pub fn lang(&self) -> &str {
         self.m.code(self.lang)
+    }
+
+    /// Seconds of continuous silence detected by the voice activity detector.
+    pub fn silence_seconds(&self) -> f32 {
+        if self.v_on { 0.0 } else { (self.quiet * FR) as f32 / SR as f32 }
+    }
+
+    /// Prefer a language in close comparisons while continuing to detect other allowed languages.
+    pub fn prefer_language(&mut self, code: &str) {
+        let Some(lang) = self.m.asr.lang_index(code).filter(|lang| self.langs.contains(lang)) else {
+            return;
+        };
+        if self.preferred_lang == Some(lang) {
+            return;
+        }
+        self.preferred_lang = Some(lang);
+        if self.lang != lang && !self.finished {
+            self.lang = lang;
+            let m = self.m;
+            m.with_threads(|| self.new_stream(self.open0));
+        }
+    }
+
+    /// Keep recognition in this language until the next explicit switch.
+    pub fn lock_language(&mut self, code: &str) {
+        let Some(lang) = self.m.asr.lang_index(code).filter(|lang| self.langs.contains(lang)) else {
+            return;
+        };
+        if self.locked_lang != Some(lang) {
+            self.locked_lang = Some(lang);
+            // The currently detected language may differ from the existing preference.
+            self.preferred_lang = None;
+            self.prefer_language(code);
+        }
+    }
+
+    /// Check a short, isolated utterance in the other language while the transcript is locked.
+    /// Audio positions are in seconds on the same timeline as Commit and Partial.
+    pub fn probe_paused_phrase(&self, after: f32, other: &str) -> Option<(f32, f32, String)> {
+        if self.locked_lang.is_none() || self.silence_seconds() < 0.44 {
+            return None;
+        }
+        let end = self.pos - self.quiet * FR;
+        let end_seconds = end as f32 / SR as f32;
+        if end_seconds <= after {
+            return None;
+        }
+        let stop = usize::try_from((end - self.aud0) / FR).ok()?;
+        let flags = self.vf.get(..stop)?;
+        let gap = flags.windows(PAUSE as usize).rposition(|frames| frames.iter().all(|v| !v));
+        let first = gap.map_or(0, |index| index + PAUSE as usize);
+        let start = self.aud0 + first as i64 * FR;
+        if end - start > SR * 3 / 2 || end <= start {
+            return Some((end_seconds, end_seconds, String::new()));
+        }
+        let lang = self.m.asr.lang_index(other).filter(|lang| self.langs.contains(lang))?;
+        let audio = self.audio(start.saturating_sub(3 * FR).max(self.aud0), self.pos);
+        let tokens = self.m.with_threads(|| self.m.asr.full(audio, lang, 1, true));
+        let text = words(&self.m.asr.pieces, &tokens, 0.0).into_iter()
+            .map(|word| word.w).collect::<Vec<_>>().join(" ");
+        Some((start as f32 / SR as f32, end_seconds, text))
     }
 
     /// Feed 16 kHz audio (any length); returns what changed.
@@ -317,7 +382,8 @@ impl<'m> Session<'m> {
         }
         let t0 = self.now();
         // the search on this thread: other threads sleep through its small steps (fewer cycles, a few ms later)
-        let (tk, picked) = self.m.full(&x, &self.langs, self.opt.beam, true);
+        let languages = self.locked_lang.as_ref().map_or(self.langs.as_slice(), core::slice::from_ref);
+        let (tk, picked) = self.m.full(&x, languages, self.opt.beam, true, self.preferred_lang);
         if let Some(l) = picked.filter(|&l| l != self.lang) {
             // the model picked another language: the stream follows
             self.lang = l;

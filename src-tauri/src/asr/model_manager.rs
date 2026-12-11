@@ -461,13 +461,42 @@ impl ModelManager {
     }
 
     pub fn set_active_model(&self, filename: &str, threads: usize) -> Result<ModelInfo, String> {
+        if !self.installed_model_names().iter().any(|name| name == filename) {
+            return Err("Select an installed model.".into());
+        }
         let target_path = self.models_dir.join(filename);
         if !target_path.exists() {
             return Err(format!("Model '{}' is not installed", filename));
         }
+        let previous = self.active_filename();
         *self.active_asr_filename.write() = filename.to_string();
-        self.load_models(threads)?;
+        if let Err(error) = self.load_models(threads) {
+            *self.active_asr_filename.write() = previous;
+            return Err(error);
+        }
         Ok(self.get_info())
+    }
+
+    pub fn installed_model_names(&self) -> Vec<String> {
+        let mut names: Vec<_> = fs::read_dir(&self.models_dir)
+            .into_iter().flatten().flatten()
+            .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_file()))
+            .filter_map(|entry| entry.file_name().into_string().ok())
+            .filter(|name| name.ends_with(".tzf"))
+            .collect();
+        names.sort();
+        names
+    }
+
+    pub fn import_additional_model(&self, path: &std::path::Path) -> Result<(), String> {
+        let name = path.file_name().and_then(|name| name.to_str())
+            .ok_or("Invalid model filename.")?.trim_end_matches(".gz");
+        if !name.ends_with(".tzf") || name.eq_ignore_ascii_case("en-fa.tzf") {
+            return Err("Choose an additional .tzf or .tzf.gz model with a unique filename.".into());
+        }
+        let bytes = fs::read(path).map_err(|error| error.to_string())?;
+        self.install_asr_model_bytes(name, &bytes)?;
+        Ok(())
     }
 
     pub fn install_asr_model_bytes(
@@ -511,10 +540,13 @@ impl ModelManager {
 
         let clean_name = target_filename.trim_end_matches(".gz").to_string();
         let dest_path = self.models_dir.join(&clean_name);
-        let mut f = File::create(&dest_path)
+        let mut f = fs::OpenOptions::new().write(true).create_new(true).open(&dest_path)
             .map_err(|e| format!("Failed to create model file {:?}: {e}", dest_path))?;
-        f.write_all(&decompressed)
-            .map_err(|e| format!("Failed to write model file: {e}"))?;
+        if let Err(error) = f.write_all(&decompressed) {
+            drop(f);
+            let _ = fs::remove_file(&dest_path);
+            return Err(format!("Failed to write model file: {error}"));
+        }
 
         let active = self.active_asr_filename.read().clone() == clean_name;
         let loaded = active && self.loaded_models.read().is_some();
@@ -616,5 +648,38 @@ impl ModelManager {
             "not_installed".to_string()
         };
         log::info!("TinyASR models unloaded.");
+    }
+}
+
+#[cfg(test)]
+mod additional_model_tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "requires a downloaded TinyASR model and an empty scratch directory"]
+    fn additional_model_preserves_default_and_can_switch() {
+        let scratch = std::env::var_os("VOICECLIP_MODEL_TEST_DIR").unwrap();
+        let candidate = std::env::var_os("VOICECLIP_MODEL_TEST_FILE").unwrap();
+        let candidate = Path::new(&candidate);
+        let filename = candidate.file_name().unwrap().to_str().unwrap();
+        let manager = ModelManager::new(Path::new(&scratch));
+        let bundled = Path::new(env!("CARGO_MANIFEST_DIR")).join("models");
+        assert!(manager.auto_unpack_bundled_models(&[bundled]));
+        let default_path = manager.models_dir.join("en-fa.tzf");
+        let before = fs::read(&default_path).unwrap();
+        manager.import_additional_model(candidate).unwrap();
+        assert!(manager.import_additional_model(candidate).is_err());
+        assert_eq!(manager.active_filename(), "en-fa.tzf");
+        assert_eq!(manager.installed_model_names(), ["en-fa.tzf", filename]);
+        let info = manager.set_active_model(filename, 2).unwrap();
+        assert!(info.is_loaded);
+        assert!(info.languages.iter().any(|lang| lang == "fa"));
+        assert!(info.languages.iter().any(|lang| lang == "en"));
+        let loaded = manager.loaded_models.read().as_ref().unwrap().clone();
+        let mut session = tinyasr::Session::new(&loaded, &["fa"], tinyasr::Options::default());
+        session.push(&[0.0; 16000]);
+        session.finish();
+        manager.set_active_model("en-fa.tzf", 2).unwrap();
+        assert_eq!(fs::read(default_path).unwrap(), before);
     }
 }

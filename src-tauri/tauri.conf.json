@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "VoiceClip",
-  "version": "0.2.1",
+  "version": "1.0.1",
   "identifier": "com.voiceclip.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -16,35 +16,39 @@
     "windows": [
       {
         "label": "main",
+        "dragDropEnabled": false,
         "title": "VoiceClip",
-        "width": 590,
-        "height": 740,
-        "minWidth": 490,
-        "minHeight": 500,
-        "maxWidth": 900,
-        "maxHeight": 1000,
+        "width": 800,
+        "height": 620,
+        "minWidth": 360,
         "resizable": true,
         "center": true,
-        "decorations": false
+        "decorations": false,
+        "minHeight": 320
       },
       {
         "label": "quick-dictation",
-        "title": "VoiceClip Dictation",
+        "title": "VoiceClip",
         "url": "index.html?window=quick-dictation",
-        "width": 560,
-        "height": 340,
+        "width": 224,
+        "height": 56,
         "resizable": false,
         "decorations": false,
         "shadow": false,
         "alwaysOnTop": true,
         "visible": false,
         "skipTaskbar": true,
-        "transparent": false,
-        "center": false
+        "transparent": true
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' asset: http://asset.localhost data:; style-src 'self' 'unsafe-inline'; font-src 'self'"
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' asset: http://asset.localhost data:; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' blob:"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhBMDFFOTcwMUJDMkIyRTAKUldUZ3NzSWJjT2tCaWtxNS9ybldqVnRVTUl5UFFiUENxUmp4UjFDYTB1TW1VbS9OOTN4WE5pMW8K",
+      "endpoints": ["https://github.com/bashir-84/Voice/releases/latest/download/latest.json"]
     }
   },
   "bundle": {

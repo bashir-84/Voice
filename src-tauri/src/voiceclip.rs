@@ -1,17 +1,26 @@
 use crate::asr::events::WordItem;
 use serde::Serialize;
-use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::WebviewWindow;
+use std::sync::atomic::{AtomicU8, Ordering};
+use tauri::{Manager, WebviewWindow};
 
-static UI_READY: AtomicBool = AtomicBool::new(false);
+static UI_READY: AtomicU8 = AtomicU8::new(0);
 pub fn is_ui_ready() -> bool {
-    UI_READY.load(Ordering::Acquire)
+    UI_READY.load(Ordering::Acquire) & 3 == 3
 }
 
 #[tauri::command]
 pub fn ui_ready(window: WebviewWindow) {
-    if window.label() == "quick-dictation" {
-        UI_READY.store(true, Ordering::Release);
+    match window.label() {
+        "main" => { UI_READY.fetch_or(1, Ordering::Release); }
+        "quick-dictation" => { UI_READY.fetch_or(2, Ordering::Release); }
+        _ => {}
+    }
+}
+
+#[tauri::command]
+pub fn resize_dictation_preview(window: WebviewWindow, width: f64, height: f64) {
+    if window.label() == "quick-dictation" && width.is_finite() && height.is_finite() {
+        crate::overlay::manager::OverlayManager::position(window.app_handle(), width, height, false);
     }
 }
 
@@ -38,7 +47,7 @@ pub fn words_to_text(words: &[WordItem], language: &str) -> String {
         }
         result.push_str(&word.text);
     }
-    if language == "fa" {
+    if language != "en" {
         result = result.replace('ك', "ک").replace(['ي', 'ى'], "ی");
     }
     result.trim().to_owned()
@@ -48,14 +57,14 @@ pub fn words_to_text(words: &[WordItem], language: &str) -> String {
 mod tests {
     use super::*;
     #[test]
-    fn accepts_only_manual_languages() {
+    fn accepts_manual_and_bilingual_languages() {
         let directory =
             std::env::temp_dir().join(format!("voiceclip-settings-{}", uuid::Uuid::new_v4()));
         let manager = std::sync::Arc::new(crate::asr::ModelManager::new(&directory));
         let engine = crate::asr::AsrEngine::new(manager);
         let mut settings = engine.settings();
         settings.language_mode = "fa,en".into();
-        assert!(engine.update_settings(settings.clone()).is_err());
+        assert_eq!(engine.update_settings(settings.clone()).unwrap().language_mode, "fa,en");
         settings.language_mode = "en".into();
         assert_eq!(
             engine.update_settings(settings).unwrap().language_mode,

@@ -117,6 +117,7 @@ export interface ModelInfo {
 }
 
 export interface RecognitionSettings {
+  strictVoiceSwitch?: boolean;
   languageMode: 'fa' | 'en' | 'fa,en';
   beamWidth: number;
   threads: number;

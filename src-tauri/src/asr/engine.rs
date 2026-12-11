@@ -2,7 +2,7 @@ use crossbeam_channel::bounded;
 use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 use uuid::Uuid;
 
 use crate::asr::model_manager::ModelManager;
@@ -22,7 +22,11 @@ pub struct RecognitionSettings {
     pub beam_width: usize,     // 1: greedy, 4: default beam
     pub threads: usize,        // 1 to N
     pub auto_threads: bool,
+    #[serde(default = "strict_voice_switch_default")]
+    pub strict_voice_switch: bool,
 }
+
+fn strict_voice_switch_default() -> bool { true }
 
 impl Default for RecognitionSettings {
     fn default() -> Self {
@@ -36,6 +40,7 @@ impl Default for RecognitionSettings {
             beam_width: 1, // GREEDY (beam 1) matching tinyasr web demo for instantaneous real-time word typing
             threads: default_threads,
             auto_threads: true,
+            strict_voice_switch: strict_voice_switch_default(),
         }
     }
 }
@@ -136,8 +141,8 @@ impl AsrEngine {
         &self,
         new_settings: RecognitionSettings,
     ) -> Result<RecognitionSettings, String> {
-        if !matches!(new_settings.language_mode.as_str(), "fa" | "en") {
-            return Err("Choose Persian or English manually.".into());
+        if !matches!(new_settings.language_mode.as_str(), "fa" | "en" | "fa,en") {
+            return Err("Choose Persian, English, or both.".into());
         }
         if self.is_recording() {
             return Err("Stop recording before changing language.".into());
@@ -198,18 +203,24 @@ impl AsrEngine {
         let dictionary = Arc::clone(&self.custom_dictionary);
 
         self.final_text.write().clear();
+        let recording = app.state::<Arc<crate::recordings::Recordings>>()
+            .start(&settings.language_mode)?;
+        let history_id = recording.id.clone();
         let handle = spawn_session_worker(
             app,
             session_id.clone(),
             models,
             settings.language_mode,
             settings.beam_width,
+            settings.strict_voice_switch,
             dictionary,
             rx,
             Arc::clone(&self.final_text),
+            Some(history_id),
         );
 
         let active = ActiveSession {
+            recording: parking_lot::Mutex::new(Some(recording)),
             session_id: session_id.clone(),
             origin,
             command_sender: tx,
@@ -223,6 +234,14 @@ impl AsrEngine {
 
     pub fn feed_audio(&self, pcm_chunk: Vec<f32>) {
         if let Some(active) = self.active_session.read().as_ref() {
+            let mut writer = active.recording.lock();
+            if let Some(recording) = writer.as_mut() {
+                if let Err(error) = recording.append(&pcm_chunk) {
+                    log::error!("Could not archive microphone audio: {error}");
+                    *writer = None;
+                }
+            }
+            drop(writer);
             if let Err(e) = active
                 .command_sender
                 .try_send(SessionCommand::Audio(pcm_chunk))
@@ -244,6 +263,9 @@ impl AsrEngine {
         }
 
         if let Some(mut active) = session_guard.take() {
+            if let Some(recording) = active.recording.get_mut() {
+                if let Err(error) = recording.sync() { log::warn!("Could not sync recording: {error}"); }
+            }
             let _ = active.command_sender.send(SessionCommand::Finish);
             if let Some(handle) = active.worker_handle.take() {
                 handle

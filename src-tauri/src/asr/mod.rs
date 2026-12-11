@@ -8,3 +8,4 @@ pub use dictionary::{apply_custom_dictionary, parse_dictionary_json};
 pub use engine::{AsrEngine, RecognitionSettings, SessionOrigin, VocalModeConfig};
 pub use events::*;
 pub use model_manager::{ModelInfo, ModelManager};
+mod repeated_correction;

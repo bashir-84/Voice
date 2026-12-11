@@ -1,5 +1,6 @@
 pub mod buffer;
 pub mod capture;
+pub mod meeting;
 pub mod conditioning;
 pub mod devices;
 pub mod resampler;

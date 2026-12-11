@@ -11,3 +11,5 @@ This is an independent private derivative of VoxaLocal. The user's explicit inst
 - Run npm run build and cargo test --locked --manifest-path src-tauri/Cargo.toml when prerequisites are available.
 - Do not claim a Windows build, microphone test, or offline runtime test passed unless it actually ran.
 - Record blockers in BUILD_STATUS.md.
+
+Before changing any project file, read [the VoiceClip release protocol](docs/RELEASE-PROTOCOL.md). The owner's latest instruction requires explicit approval for GitHub publication or source pushes. The owner handles synchronization manually.

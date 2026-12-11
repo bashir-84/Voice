@@ -16,7 +16,6 @@ export function OnlinePanel({text, recording, speechLanguage, onApply}: {text: s
   const [preview,setPreview]=useState('');
   const [previous,setPrevious]=useState<string|null>(null);
   const [update,setUpdate]=useState<ModelUpdate|null>(null);
-  const [releaseUrl,setReleaseUrl]=useState<string|null>(null);
   useEffect(()=>{let active=true; invoke<Status>('get_online_status').then(value=>{if(active){setStatus(value);setModel(value.model);}}).catch(e=>{if(active)setError(String(e));}); return()=>{active=false;};},[]);
   async function run(task:()=>Promise<unknown>) {setBusy(true);setError('');setNotice('');try{await task();}catch(e){setError(String(e));}finally{setBusy(false);}}
   async function configure(enabled:boolean) {
@@ -35,10 +34,8 @@ export function OnlinePanel({text, recording, speechLanguage, onApply}: {text: s
       <label className="check"><input type="checkbox" checked={status.enabled} disabled={busy} onChange={event=>void configure(event.target.checked)}/>{t('vcOnlineEnable')}</label>
       {status.enabled && <>
         <div className="actions">
-          <button disabled={busy} onClick={()=>void run(async()=>{const result=await invoke<{version:string;available:boolean;url:string|null}>('check_app_update');setNotice(result.available?t('vcUpdateAvailable')+' '+result.version:t('vcNoUpdate'));setReleaseUrl(result.available?result.url:null);})}>{t('vcCheckApp')}</button>
           <button disabled={busy} onClick={()=>void run(async()=>{const value=await invoke<ModelUpdate>('check_model_update');setUpdate(value);setNotice(value.available?t('vcUpdateAvailable'):t('vcNoUpdate'));})}>{t('vcCheckModel')}</button>
         </div>
-        {releaseUrl && <button onClick={()=>void run(async()=>{await invoke('copy_text',{text:releaseUrl});setNotice(t('vcCopied'));})}>{t('vcCopyReleaseLink')}</button>}
         {update?.available && <button disabled={busy||recording} onClick={()=>void run(async()=>{await invoke('install_model_update',{expectedSha:update.sha});setUpdate(null);setNotice(t('vcModelRestart'));})}>{t('vcInstallModel')} ({(update.size/1024/1024).toFixed(1)} MB)</button>}
         <label>{t('vcCloudModel')}<input dir="ltr" value={model} disabled={busy} onChange={event=>setModel(event.target.value)} /></label>
         <label>{t('vcApiKey')}<input type="password" autoComplete="off" dir="ltr" value={key} disabled={busy} onChange={event=>setKey(event.target.value)} placeholder={status.hasKey?'••••••••':''}/></label>

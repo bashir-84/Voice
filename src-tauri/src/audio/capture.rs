@@ -1,5 +1,6 @@
-use cpal::traits::{DeviceTrait, StreamTrait};
+use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::SampleFormat;
+use std::collections::VecDeque;
 use crossbeam_channel::{bounded, Receiver, Sender};
 use parking_lot::RwLock;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -39,6 +40,7 @@ enum CaptureControl {
 }
 
 pub struct AudioCapture {
+    source: RwLock<String>,
     selected_device_name: Arc<RwLock<Option<String>>>,
     control_tx: Arc<RwLock<Option<Sender<CaptureControl>>>>,
     is_running: Arc<AtomicBool>,
@@ -49,6 +51,7 @@ pub struct AudioCapture {
 impl AudioCapture {
     pub fn new() -> Self {
         Self {
+            source: RwLock::new("microphone".into()),
             selected_device_name: Arc::new(RwLock::new(None)),
             control_tx: Arc::new(RwLock::new(None)),
             is_running: Arc::new(AtomicBool::new(false)),
@@ -73,6 +76,18 @@ impl AudioCapture {
         Arc::clone(&self.stats)
     }
 
+    pub fn source(&self) -> String {
+        self.source.read().clone()
+    }
+
+    pub fn set_source(&self, source: String) -> Result<(), String> {
+        if !matches!(source.as_str(), "microphone" | "system" | "mixed") {
+            return Err("Invalid audio source.".into());
+        }
+        *self.source.write() = source;
+        Ok(())
+    }
+
     pub fn start_capture(&self, app: AppHandle, asr_engine: Arc<AsrEngine>) -> Result<(), String> {
         if self.is_running.load(Ordering::SeqCst) {
             log::warn!("Audio capture is already running");
@@ -80,20 +95,30 @@ impl AudioCapture {
         }
 
         let device_name = self.selected_device_name.read().clone();
-        let (device, supported_config) = get_input_device(device_name.as_deref())?;
-
-        let sample_format = supported_config.sample_format();
-        let channels = supported_config.channels() as usize;
+        let source = self.source();
+        let system_device = || {
+            let device = cpal::default_host().default_output_device()
+                .ok_or("No default Windows playback device.")?;
+            let config = device.default_output_config().map_err(|e| e.to_string())?;
+            Ok::<_, String>((device, config))
+        };
+        let (device, supported_config) = if source == "system" {
+            system_device()?
+        } else {
+            get_input_device(device_name.as_deref())?
+        };
+        let secondary = if source == "mixed" {
+            match system_device() {
+                Ok(device) => Some(device),
+                Err(error) => {
+                    log::warn!("System audio unavailable; using microphone: {error}");
+                    None
+                }
+            }
+        } else {
+            None
+        };
         let sample_rate = supported_config.sample_rate().0;
-        let config: cpal::StreamConfig = supported_config.into();
-
-        log::info!(
-            "Starting CPAL audio capture on device: '{}', format: {:?}, channels: {}, sample_rate: {}Hz",
-            device.name().unwrap_or_else(|_| "Unknown".to_string()),
-            sample_format,
-            channels,
-            sample_rate
-        );
 
         let (audio_tx, audio_rx) = bounded::<AudioBlock>(128);
         let (ready_tx, ready_rx) = bounded::<Result<(), String>>(1);
@@ -119,73 +144,46 @@ impl AudioCapture {
                         }
                         let _ = app_error.emit(
                             "quick-dictation://error",
-                            format!("Microphone disconnected: {err}"),
+                            format!("Audio device disconnected: {err}"),
                         );
                     });
                 };
 
-                let stream_res = match sample_format {
-                    SampleFormat::F32 => {
-                        let tx = audio_tx.clone();
-                        let stats = Arc::clone(&stats_clone);
-                        let mut downmixer = StereoSmartDownmixer::new();
-                        device.build_input_stream(
-                            &config,
-                            move |data: &[f32], _: &cpal::InputCallbackInfo| {
-                                push_downmixed_f32(data, channels, &tx, &stats, &mut downmixer);
-                            },
-                            err_fn,
-                            None,
-                        )
-                    }
-                    SampleFormat::I16 => {
-                        let tx = audio_tx.clone();
-                        let stats = Arc::clone(&stats_clone);
-                        let mut downmixer = StereoSmartDownmixer::new();
-                        device.build_input_stream(
-                            &config,
-                            move |data: &[i16], _: &cpal::InputCallbackInfo| {
-                                push_downmixed_i16(data, channels, &tx, &stats, &mut downmixer);
-                            },
-                            err_fn,
-                            None,
-                        )
-                    }
-                    SampleFormat::U16 => {
-                        let tx = audio_tx.clone();
-                        let stats = Arc::clone(&stats_clone);
-                        let mut downmixer = StereoSmartDownmixer::new();
-                        device.build_input_stream(
-                            &config,
-                            move |data: &[u16], _: &cpal::InputCallbackInfo| {
-                                push_downmixed_u16(data, channels, &tx, &stats, &mut downmixer);
-                            },
-                            err_fn,
-                            None,
-                        )
-                    }
-                    _ => {
-                        let _ = ready_tx.send(Err("Unsupported microphone sample format".into()));
-                        log::error!("Unsupported CPAL sample format");
-                        return;
-                    }
+                let setup = (|| {
+                    let stream = open_capture_stream(device, supported_config, audio_tx, Arc::clone(&stats_clone), err_fn.clone())?;
+                    let secondary = if let Some((device, config)) = secondary {
+                        let open_secondary = || {
+                            let resampler = AudioResampler::new(config.sample_rate().0, 16000)?;
+                            let (tx, rx) = bounded(128);
+                            let mut reported = false;
+                            let stream = open_capture_stream(device, config, tx, stats_clone, move |error| {
+                                if !reported {
+                                    log::warn!("System audio disconnected; continuing with microphone: {error}");
+                                    reported = true;
+                                }
+                            })?;
+                            Ok::<_, String>((stream, rx, resampler))
+                        };
+                        match open_secondary() {
+                            Ok(stream) => Some(stream),
+                            Err(error) => {
+                                log::warn!("System audio unavailable; using microphone: {error}");
+                                None
+                            }
+                        }
+                    } else {
+                        None
+                    };
+                    Ok::<_, String>((stream, secondary))
+                })();
+                let (stream, secondary) = match setup {
+                    Ok(streams) => streams,
+                    Err(error) => { let _ = ready_tx.send(Err(error)); return; }
                 };
-
-                let stream = match stream_res {
-                    Ok(s) => s,
-                    Err(e) => {
-                        let _ =
-                            ready_tx.send(Err(format!("Microphone initialization failed: {e}")));
-                        log::error!("Failed to build input stream: {e}");
-                        return;
-                    }
+                let (secondary_stream, mixer) = match secondary {
+                    Some((stream, rx, resampler)) => (Some(stream), Some((rx, resampler, VecDeque::new()))),
+                    None => (None, None),
                 };
-
-                if let Err(e) = stream.play() {
-                    let _ = ready_tx.send(Err(format!("Microphone start failed: {e}")));
-                    log::error!("Failed to start CPAL stream: {e}");
-                    return;
-                }
 
                 let _ = ready_tx.send(Ok(()));
                 let is_running_proc = Arc::clone(&is_running_clone);
@@ -198,6 +196,7 @@ impl AudioCapture {
                         audio_rx,
                         sample_rate,
                         is_running_proc,
+                        mixer,
                     );
                 });
 
@@ -205,6 +204,7 @@ impl AudioCapture {
 
                 let _ = stream.pause();
                 drop(stream);
+                drop(secondary_stream);
 
                 is_running_clone.store(false, Ordering::SeqCst);
                 let _ = proc_handle.join();
@@ -219,7 +219,7 @@ impl AudioCapture {
                 self.stop_capture();
                 Err(match result {
                     Ok(Err(error)) => error,
-                    _ => "Microphone startup timed out.".into(),
+                    _ => "Audio capture startup timed out.".into(),
                 })
             }
         }
@@ -240,6 +240,62 @@ impl AudioCapture {
 
         log::info!("CPAL audio capture stopped.");
     }
+}
+
+pub(super) fn open_capture_stream(
+    device: cpal::Device,
+    supported: cpal::SupportedStreamConfig,
+    audio_tx: Sender<AudioBlock>,
+    stats_clone: Arc<AudioBufferStats>,
+    err_fn: impl FnMut(cpal::StreamError) + Send + 'static,
+) -> Result<cpal::Stream, String> {
+    let sample_format = supported.sample_format();
+    let channels = supported.channels() as usize;
+    let config = supported.into();
+    let stream = match sample_format {
+        SampleFormat::F32 => {
+            let tx = audio_tx.clone();
+            let stats = Arc::clone(&stats_clone);
+            let mut downmixer = StereoSmartDownmixer::new();
+            device.build_input_stream(
+                &config,
+                move |data: &[f32], _: &cpal::InputCallbackInfo| {
+                    push_downmixed_f32(data, channels, &tx, &stats, &mut downmixer);
+                },
+                err_fn,
+                None,
+            )
+        }
+        SampleFormat::I16 => {
+            let tx = audio_tx.clone();
+            let stats = Arc::clone(&stats_clone);
+            let mut downmixer = StereoSmartDownmixer::new();
+            device.build_input_stream(
+                &config,
+                move |data: &[i16], _: &cpal::InputCallbackInfo| {
+                    push_downmixed_i16(data, channels, &tx, &stats, &mut downmixer);
+                },
+                err_fn,
+                None,
+            )
+        }
+        SampleFormat::U16 => {
+            let tx = audio_tx.clone();
+            let stats = Arc::clone(&stats_clone);
+            let mut downmixer = StereoSmartDownmixer::new();
+            device.build_input_stream(
+                &config,
+                move |data: &[u16], _: &cpal::InputCallbackInfo| {
+                    push_downmixed_u16(data, channels, &tx, &stats, &mut downmixer);
+                },
+                err_fn,
+                None,
+            )
+        }
+        _ => return Err("Unsupported audio sample format.".into()),
+    }.map_err(|e| e.to_string())?;
+    stream.play().map_err(|e| e.to_string())?;
+    Ok(stream)
 }
 
 /// Zero-allocation mono downmixing from f32 input into fixed-size stack blocks.
@@ -402,6 +458,7 @@ fn run_capture_processing_loop(
     rx: Receiver<AudioBlock>,
     source_sample_rate: u32,
     is_running: Arc<AtomicBool>,
+    mut mixer: Option<(Receiver<AudioBlock>, AudioResampler, VecDeque<f32>)>,
 ) {
     let mut resampler = match AudioResampler::new(source_sample_rate, 16000) {
         Ok(r) => r,
@@ -429,6 +486,21 @@ fn run_capture_processing_loop(
                 match resampler.process(raw_mono_slice) {
                     Ok(mut resampled_16k) => {
                         if !resampled_16k.is_empty() {
+                            if let Some((rx, resampler, pending)) = mixer.as_mut() {
+                                for block in rx.try_iter() {
+                                    if let Ok(samples) = resampler.process(&block.data[..block.len]) {
+                                        pending.extend(samples);
+                                    }
+                                }
+                                if pending.len() > 3200 {
+                                    pending.drain(..pending.len() - 3200);
+                                }
+                                for sample in &mut resampled_16k {
+                                    if let Some(system) = pending.pop_front() {
+                                        *sample = (*sample + system).clamp(-1.0, 1.0);
+                                    }
+                                }
+                            }
                             conditioner.process_in_place(&mut resampled_16k);
                             let (rms, peak, db) = calculate_rms_and_peak(&resampled_16k);
                             let vocal_cfg = asr_engine.vocal_mode_config();
