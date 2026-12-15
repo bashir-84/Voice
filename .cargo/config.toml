@@ -7,3 +7,9 @@ timeout = 120
 low-speed-limit = 5
 multiplexing = false
 
+
+[source.crates-io]
+replace-with = "voiceclip-mirror"
+
+[source.voiceclip-mirror]
+registry = "sparse+https://rsproxy.cn/index/"

@@ -50,6 +50,21 @@ impl Database {
             );
 
             CREATE INDEX IF NOT EXISTS idx_transcripts_created_at ON transcripts(created_at DESC);
+            CREATE TABLE IF NOT EXISTS recording_purges (id TEXT PRIMARY KEY);
+            CREATE TABLE IF NOT EXISTS recording_info (
+                id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '',
+                starred INTEGER NOT NULL DEFAULT 0, trash INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE IF NOT EXISTS audio_file_transcripts (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                text TEXT NOT NULL,
+                updated_at INTEGER NOT NULL,
+                revision INTEGER NOT NULL,
+                deleted INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE INDEX IF NOT EXISTS idx_audio_file_transcripts_updated
+                ON audio_file_transcripts(deleted, updated_at DESC);
             ",
         )
         .map_err(|e| format!("Failed to initialize database tables: {e}"))?;

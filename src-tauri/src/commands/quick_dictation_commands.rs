@@ -21,10 +21,21 @@ mod desktop_impl {
         shortcut_mgr: State<'_, Arc<ShortcutManager>>,
         settings_repo: State<'_, Arc<SettingsRepository>>,
     ) -> Result<QuickDictationSettings, String> {
+        let shortcut = settings.shortcut.to_ascii_uppercase();
+        let common_conflict = shortcut.starts_with("CTRL+") && !shortcut[5..].contains('+')
+            && ["A", "C", "F", "N", "O", "P", "S", "T", "V", "W", "X", "Y", "Z", "TAB"].contains(&&shortcut[5..]);
+        let windows_conflict = ["ALT+TAB", "ALT+F4", "CTRL+SHIFT+ESCAPE", "CTRL+ALT+DELETE"].contains(&shortcut.as_str())
+            || shortcut.starts_with("SUPER+") || shortcut.contains("+SUPER+");
+        if settings.enabled && (common_conflict || windows_conflict || !shortcut.contains('+')) {
+            return Err("This shortcut is reserved or commonly used. Try Ctrl+Shift and a letter.".into());
+        }
+        let previous = shortcut_mgr.settings();
         shortcut_mgr.update_settings(&app, settings.clone())?;
 
-        if let Ok(serialized) = serde_json::to_string(&settings) {
-            let _ = settings_repo.set("quick_dictation_settings", &serialized);
+        let serialized = serde_json::to_string(&settings).map_err(|error| error.to_string())?;
+        if let Err(error) = settings_repo.set("quick_dictation_settings", &serialized) {
+            let _ = shortcut_mgr.update_settings(&app, previous);
+            return Err(error);
         }
 
         Ok(settings)
@@ -37,7 +48,7 @@ mod desktop_impl {
         shortcut_mgr: State<'_, Arc<ShortcutManager>>,
     ) -> Result<(), String> {
         let owner = app
-            .get_webview_window("quick-dictation")
+            .get_webview_window("main")
             .and_then(|window| window.hwnd().ok())
             .map(|hwnd| hwnd.0 as isize)
             .unwrap_or(0);
@@ -59,7 +70,8 @@ mod desktop_impl {
         app: AppHandle,
         shortcut_mgr: State<'_, Arc<ShortcutManager>>,
     ) -> Result<(), String> {
-        shortcut_mgr.dismiss_overlay(&app);
+        let _ = crate::overlay::manager::OverlayManager::hide(&app);
+        let _ = shortcut_mgr;
 
         if let Some(main_win) = app.get_webview_window("main") {
             let _ = main_win.show();
@@ -81,16 +93,15 @@ mod desktop_impl {
         app: AppHandle,
         shortcut_mgr: State<'_, Arc<ShortcutManager>>,
     ) -> Result<(), String> {
-        shortcut_mgr.trigger_start(&app);
+        shortcut_mgr.trigger_start(&app, false);
         Ok(())
     }
 
     #[tauri::command]
-    pub fn stop_quick_dictation_session(
-        app: AppHandle,
-        shortcut_mgr: State<'_, Arc<ShortcutManager>>,
-    ) -> Result<(), String> {
-        shortcut_mgr.trigger_stop(&app);
+    pub async fn stop_quick_dictation_session(app: AppHandle) -> Result<(), String> {
+        tauri::async_runtime::spawn_blocking(move || {
+            app.state::<Arc<ShortcutManager>>().trigger_stop(&app);
+        }).await.map_err(|e| e.to_string())?;
         Ok(())
     }
 

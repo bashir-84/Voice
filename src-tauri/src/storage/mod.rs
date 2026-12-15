@@ -1,4 +1,5 @@
 pub mod database;
+pub mod audio_transcripts;
 pub mod history;
 pub mod settings;
 

@@ -24,6 +24,16 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     localStorage.setItem('voiceclip_ui_lang', language);
   }, [language, dir]);
 
+  useEffect(() => {
+    const syncLanguage = (event: StorageEvent) => {
+      if (event.key === 'voiceclip_ui_lang' && (event.newValue === 'fa' || event.newValue === 'en')) {
+        setLanguageState(event.newValue);
+      }
+    };
+    window.addEventListener('storage', syncLanguage);
+    return () => window.removeEventListener('storage', syncLanguage);
+  }, []);
+
   const setLanguage = (lang: AppLanguage) => {
     setLanguageState(lang);
   };

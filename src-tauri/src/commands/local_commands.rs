@@ -3,6 +3,48 @@ use crate::audio::{AudioCapture, AudioDeviceInfo};
 use crate::storage::SettingsRepository;
 use std::{path::PathBuf, sync::Arc};
 use tauri::State;
+use super::offline_audio_file::OfflineJob;
+use crate::audio::meeting::Meeting;
+use std::sync::atomic::Ordering;
+
+#[tauri::command]
+pub fn installed_asr_models(manager: State<'_, Arc<ModelManager>>) -> Vec<String> {
+    manager.installed_model_names()
+}
+
+#[tauri::command]
+pub async fn add_asr_model(
+    path: String,
+    manager: State<'_, Arc<ModelManager>>,
+) -> Result<(), String> {
+    let manager = Arc::clone(&manager);
+    tauri::async_runtime::spawn_blocking(move || manager.import_additional_model(&PathBuf::from(path)))
+        .await.map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub fn choose_asr_model(
+    filename: String,
+    threads: usize,
+    manager: State<'_, Arc<ModelManager>>,
+    engine: State<'_, Arc<AsrEngine>>,
+    meeting: State<'_, Meeting>,
+    job: State<'_, Arc<OfflineJob>>,
+    repo: State<'_, Arc<SettingsRepository>>,
+) -> Result<ModelInfo, String> {
+    if engine.is_recording() || meeting.active() || job.running.load(Ordering::Acquire) {
+        return Err("Finish the current recording or transcription before switching models.".into());
+    }
+    let previous = manager.active_filename();
+    let _ = threads;
+    let threads = engine.performance.read().threads();
+    let info = manager.set_active_model(&filename, threads)?;
+    if let Err(error) = repo.set("active_asr_model", &filename) {
+        manager.set_active_model(&previous, threads)?;
+        return Err(error);
+    }
+    Ok(info)
+}
 
 #[tauri::command]
 pub fn get_model_status(manager: State<'_, Arc<ModelManager>>) -> ModelInfo {
@@ -30,7 +72,8 @@ pub fn load_asr_models(
     if engine.is_recording() {
         return Err("Stop recording before loading models.".into());
     }
-    manager.load_models(threads.unwrap_or(4).clamp(1, 16))?;
+    let _ = threads;
+    manager.load_models(engine.performance.read().threads())?;
     Ok(manager.get_info())
 }
 #[tauri::command]
@@ -68,4 +111,24 @@ pub fn update_recognition_settings(
         &serde_json::to_string(&updated).map_err(|e| e.to_string())?,
     )?;
     Ok(updated)
+}
+
+
+#[tauri::command]
+pub fn get_audio_source(capture: State<'_, Arc<AudioCapture>>) -> String {
+    capture.source()
+}
+
+#[tauri::command]
+pub fn set_audio_source(
+    source: String,
+    capture: State<'_, Arc<AudioCapture>>,
+    engine: State<'_, Arc<AsrEngine>>,
+    repo: State<'_, Arc<SettingsRepository>>,
+) -> Result<(), String> {
+    if engine.is_recording() || capture.is_capturing() {
+        return Err("Stop recording before changing the audio source.".into());
+    }
+    capture.set_source(source.clone())?;
+    repo.set("audio_source", &source)
 }

@@ -17,7 +17,7 @@ pub struct TranscriptRecord {
 }
 
 pub struct HistoryRepository {
-    conn: Arc<Mutex<Connection>>,
+    pub(crate) conn: Arc<Mutex<Connection>>,
 }
 
 impl HistoryRepository {

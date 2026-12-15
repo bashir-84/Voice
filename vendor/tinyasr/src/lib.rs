@@ -176,7 +176,7 @@ impl Models {
 
     /// The full-context pass in the one of `langs` the model is most sure of (mean token log-probability): (tokens,
     /// that language; None if it wrote nothing). `serial_dec`: as `model::Model::full`.
-    fn full(&self, x: &[f32], langs: &[usize], beam: usize, serial_dec: bool) -> (Vec<crate::model::Token>, Option<usize>) {
+    fn full(&self, x: &[f32], langs: &[usize], beam: usize, serial_dec: bool, preference: Option<usize>) -> (Vec<crate::model::Token>, Option<usize>) {
         if let [l] = langs {
             return (self.asr.full(x, *l, beam, serial_dec), Some(*l));
         }
@@ -184,6 +184,8 @@ impl Models {
         for &l in langs {
             let t = self.asr.full(x, l, beam, serial_dec);
             let sc = if t.is_empty() { -1e9 } else { t.iter().map(|k| k.logp).sum::<f32>() / t.len() as f32 };
+            // A small preference breaks close decisions while keeping the other language available.
+            let sc = if preference == Some(l) && !t.is_empty() { sc + 0.15 } else { sc };
             if best.as_ref().is_none_or(|b| sc > b.0) {
                 best = Some((sc, t, l));
             }

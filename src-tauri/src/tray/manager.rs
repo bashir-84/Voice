@@ -44,7 +44,10 @@ impl TrayManager {
                 }
                 "quit" => {
                     log::info!("User initiated application exit from system tray.");
-                    app.exit(0);
+                    let store = app.state::<crate::storage::audio_transcripts::AudioTranscripts>();
+                    if !app.get_webview_window("main").is_some_and(|window| store.request_quit_flush(&window)) {
+                        app.exit(0);
+                    }
                 }
                 _ => {}
             })

@@ -116,6 +116,13 @@ impl PttStateMachine {
         }
     }
 
+    pub fn request_stop(&mut self) -> bool {
+        if self.current_state != PttState::Recording { return false; }
+        self.current_state = PttState::Finalizing;
+        self.stop_pending = false;
+        true
+    }
+
     /// Called when the recording session has successfully started.
     /// Returns true if stop was already requested while starting.
     pub fn on_started(&mut self) -> bool {
